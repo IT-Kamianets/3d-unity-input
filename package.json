@@ -1,0 +1,19 @@
+{
+  "name": "com.itkamianets.3d-unity-input",
+  "version": "0.1.0",
+  "displayName": "IT-Kamianets 3D Engine: Unity Input",
+  "description": "One set of input actions (select, move, look, jump) for mouse/keyboard, touch, gamepad, and VR controllers, so other packages never read devices directly.",
+  "unity": "6000.6",
+  "license": "MIT",
+  "author": {
+    "name": "IT Kamianets"
+  },
+  "keywords": [
+    "3d-engine",
+    "it-kamianets"
+  ],
+  "dependencies": {
+    "com.itkamianets.3d-unity-core": "0.1.0",
+    "com.unity.inputsystem": "1.20.0"
+  }
+}
