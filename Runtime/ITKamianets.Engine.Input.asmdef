@@ -3,7 +3,8 @@
     "rootNamespace": "ITKamianets.Engine.Input",
     "references": [
         "ITKamianets.Engine.Core",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

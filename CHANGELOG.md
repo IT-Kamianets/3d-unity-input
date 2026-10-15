@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- XR: the "XR" map (headset and controller aim poses, tracking states), `TryReadHead`, `TryReadHandAim`, `HandSide`, `DominantHand` (saved; swaps the XR triggers of `Primary` / `Secondary`), `Haptic`.
+- `Turn` (XR right stick x) and `NextSlot` (XR right stick click) in the Player map; `TrackedDevicePosition` / `TrackedDeviceOrientation` in the UI map, and both triggers click.
+- A layout override so the XR Interaction Toolkit's simulated controllers answer to the aim pose paths.
+- Depends on `com.unity.modules.xr` (haptics through the XR input subsystem).
+
+### Changed
+
+- XR `Look` binding removed: in VR the head looks and `Turn` turns the body.
+
+### Added
+
+- Touch gameplay: `EngineTouchControls` virtual device, "Touch" bindings for every Player action and Pause, `TouchLookArea`, `TouchLookScale`; the scheme starts as Touch on mobile.
+- Depends on `com.unity.ugui` (for `TouchLookArea`).
+
+### Changed
+
+- Look reads `<Mouse>/delta` and `<Pen>/delta` instead of `<Pointer>/delta`, so a finger on a stick or button no longer turns the view.
+- UI `Point` / `Click` read every touch (`touch*`), not only the first finger.
+
+### Added
+
 - Initial Unity package structure (`Runtime`, `Editor`, `Tests` assemblies).
 - `EngineInput`: shared Player and UI action maps built in code (`EngineInputActions`), keyboard/mouse, gamepad, touch (UI) and XR bindings.
 - Current device kind (`InputScheme`) with a `SchemeChanged` event.
