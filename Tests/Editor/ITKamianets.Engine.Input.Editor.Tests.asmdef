@@ -3,6 +3,8 @@
     "rootNamespace": "ITKamianets.Engine.Input.Editor.Tests",
     "references": [
         "ITKamianets.Engine.Input",
+        "Unity.InputSystem",
+        "ITKamianets.Engine.Core",
         "ITKamianets.Engine.Input.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

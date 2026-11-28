@@ -35,10 +35,36 @@ namespace ITKamianets.Engine.Input
         public XRActions XR { get; }
 
         /// <summary>
-        /// Device kind the player used last. Starts as touch on phones and tablets, otherwise as
-        /// keyboard and mouse.
+        /// Device kind the player used last. Starts as XR on a headset (a Quest is an Android device
+        /// too), touch on phones and tablets, otherwise keyboard and mouse.
         /// </summary>
-        public InputScheme Scheme { get; private set; } = UnityEngine.Device.Application.isMobilePlatform ? InputScheme.Touch : InputScheme.KeyboardMouse;
+        public InputScheme Scheme { get; private set; } = InitialScheme(
+            UnityEngine.Device.Application.isMobilePlatform,
+            UnityEngine.XR.XRSettings.isDeviceActive,
+            SystemInfo.deviceModel);
+
+        /// <summary>The scheme to start in: XR when a headset is active or the device is a headset, touch on mobile, else keyboard and mouse.</summary>
+        public static InputScheme InitialScheme(bool mobile, bool xrDeviceActive, string deviceModel)
+        {
+            if (xrDeviceActive || IsHeadsetModel(deviceModel))
+            {
+                return InputScheme.XR;
+            }
+
+            return mobile ? InputScheme.Touch : InputScheme.KeyboardMouse;
+        }
+
+        private static bool IsHeadsetModel(string deviceModel)
+        {
+            if (string.IsNullOrEmpty(deviceModel))
+            {
+                return false;
+            }
+
+            // Quest headsets report "Oculus Quest" (all of them, Quest 2, 3 and Pro included).
+            return deviceModel.IndexOf("Quest", StringComparison.OrdinalIgnoreCase) >= 0
+                || deviceModel.IndexOf("Oculus", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
 
         /// <summary>Raised when the player switches device kind, e.g. picks up a gamepad.</summary>
         public event Action<InputScheme> SchemeChanged;
@@ -324,6 +350,13 @@ namespace ITKamianets.Engine.Input
             define?.Invoke(map);
             EngineInputActions.AssignStableIds(map);
 
+            // The player's saved keys for this map were loaded before the map existed: apply them now.
+            var saved = EngineStorage.Current.GetString(BindingsKey);
+            if (!string.IsNullOrEmpty(saved))
+            {
+                map.LoadBindingOverridesFromJson(saved, false);
+            }
+
             foreach (var existing in enabled)
             {
                 existing.Enable();
@@ -348,12 +381,24 @@ namespace ITKamianets.Engine.Input
             var wasEnabled = action.enabled;
             action.Disable();
 
+            // The key the player presses is for the binding, not for the menu around it (Space would click the button again).
+            var uiWasEnabled = UI.Map.enabled && action.actionMap != UI.Map;
+            if (uiWasEnabled)
+            {
+                UI.Map.Disable();
+            }
+
             void Finish(InputActionRebindingExtensions.RebindingOperation operation, bool changed)
             {
                 operation.Dispose();
                 if (wasEnabled)
                 {
                     action.Enable();
+                }
+
+                if (uiWasEnabled)
+                {
+                    UI.Map.Enable();
                 }
 
                 if (changed)
@@ -365,11 +410,52 @@ namespace ITKamianets.Engine.Input
                 done?.Invoke(changed);
             }
 
-            return action.PerformInteractiveRebinding(bindingIndex)
+            var rebind = action.PerformInteractiveRebinding(bindingIndex)
                 .WithCancelingThrough("<Keyboard>/escape")
                 .OnComplete(operation => Finish(operation, true))
-                .OnCancel(operation => Finish(operation, false))
-                .Start();
+                .OnCancel(operation => Finish(operation, false));
+
+            // A keyboard binding stays a keyboard or mouse binding, a gamepad binding a gamepad one.
+            foreach (var devicePath in DevicesForBinding(action, bindingIndex))
+            {
+                rebind.WithControlsHavingToMatchPath(devicePath);
+            }
+
+            return rebind.Start();
+        }
+
+        private List<string> DevicesForBinding(InputAction action, int bindingIndex)
+        {
+            var paths = new List<string>();
+            if (bindingIndex < 0 || bindingIndex >= action.bindings.Count)
+            {
+                return paths;
+            }
+
+            var groups = action.bindings[bindingIndex].groups;
+            if (string.IsNullOrEmpty(groups))
+            {
+                return paths;
+            }
+
+            foreach (var group in groups.Split(InputBinding.Separator))
+            {
+                var scheme = Asset.FindControlScheme(group);
+                if (!scheme.HasValue)
+                {
+                    continue;
+                }
+
+                foreach (var requirement in scheme.Value.deviceRequirements)
+                {
+                    if (!string.IsNullOrEmpty(requirement.controlPath) && !paths.Contains(requirement.controlPath))
+                    {
+                        paths.Add(requirement.controlPath);
+                    }
+                }
+            }
+
+            return paths;
         }
 
         /// <summary>The player's changed bindings as JSON, e.g. to sync them to a cloud profile.</summary>
@@ -392,6 +478,8 @@ namespace ITKamianets.Engine.Input
         public void ResetBindingOverrides()
         {
             Asset.RemoveAllBindingOverrides();
+            // The dominant hand is a setting, not a rebind: keep it after a reset.
+            ApplyDominantHand();
             SaveBindings();
             BindingsChanged?.Invoke();
         }
@@ -435,6 +523,12 @@ namespace ITKamianets.Engine.Input
                 return;
             }
 
+            // A headset reports its pose every frame whether or not the player is using it: poses never switch the scheme.
+            if (IsPoseAction(action))
+            {
+                return;
+            }
+
             var device = action.activeControl?.device;
             if (device == null)
             {
@@ -447,6 +541,13 @@ namespace ITKamianets.Engine.Input
                 Scheme = scheme;
                 SchemeChanged?.Invoke(scheme);
             }
+        }
+
+        private bool IsPoseAction(InputAction action)
+        {
+            return action.actionMap == XR.Map
+                || action == UI.TrackedDevicePosition
+                || action == UI.TrackedDeviceOrientation;
         }
 
         private static InputScheme SchemeFor(InputDevice device)
