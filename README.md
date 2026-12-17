@@ -4,6 +4,26 @@
 
 Mouse, keyboard, touch (on-screen controls), gamepad, and VR controllers all map to the same actions, so other packages never read devices directly.
 
+## Install
+
+In Unity open Window > Package Manager > + > Add package from git URL and enter the URL with the version tag:
+
+```text
+https://github.com/IT-Kamianets/3d-unity-input.git#v<version>
+```
+
+or add it to `Packages/manifest.json` of the game (pin a tag, never a branch):
+
+```json
+{
+  "dependencies": {
+    "com.itkamianets.3d-unity-input": "https://github.com/IT-Kamianets/3d-unity-input.git#v0.2.0"
+  }
+}
+```
+
+The versions are the tags `v0.2.0`, `v0.3.0` and so on, listed on the [releases page](https://github.com/IT-Kamianets/3d-unity-input/releases) with their changelog. Unity needs 6000.6 or newer.
+
 ### Logic
 
 Packages such as `3d-unity-interaction` and the constructors depend on actions (select, move, look, jump) rather than on specific devices.
