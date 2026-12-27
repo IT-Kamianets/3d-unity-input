@@ -6,7 +6,7 @@ read devices directly. Namespace `ITKamianets.Engine.Input`, assemblies `ITKamia
 references `ITKamianets.Engine.Core`, `Unity.InputSystem`, `UnityEngine.UI`) and
 `ITKamianets.Engine.Input.Editor` (Editor, no code yet). Depends on `com.itkamianets.3d-unity-core`,
 `com.unity.inputsystem`, `com.unity.ugui` and `com.unity.modules.xr` (versions in `package.json`).
-Unity 6000.6. Version in `package.json`.
+Unity 6000.7. Version in `package.json`.
 
 ## Public API by file
 
@@ -52,7 +52,7 @@ Unity 6000.6. Version in `package.json`.
 
 CI does not run Unity (no license): C# is not compiled and `Tests/` do not run there. CI checks the changeset,
 `package.json`, the `.meta` pairs and the release step. Compile and run the Test Runner (EditMode) in Unity
-6000.6 before opening a pull request and say so in it.
+6000.7 before opening a pull request and say so in it.
 
 ## Releasing
 
