@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "displayName": "IT-Kamianets 3D Engine: Unity Input",
   "description": "One set of input actions (select, move, look, jump) for mouse/keyboard, touch, gamepad, and VR controllers, so other packages never read devices directly.",
-  "unity": "6000.6",
+  "unity": "6000.7",
   "license": "MIT",
   "author": {
     "name": "IT Kamianets"
